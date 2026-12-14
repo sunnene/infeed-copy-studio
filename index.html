@@ -127,6 +127,7 @@ input[type=range]{flex:1;accent-color:var(--orange);cursor:pointer}
 .style-tag{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:5px}
 .prod-tag{font-size:10.5px;padding:3px 8px;border-radius:5px;margin-left:auto;background:var(--blue-s);color:#2563eb;font-weight:600}
 .var-tag{font-size:10px;color:var(--dim);font-family:ui-monospace,Menlo,monospace}
+.point-tag{font-size:10px;font-weight:700;color:var(--green);background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.28);border-radius:5px;padding:2px 7px}
 .live{background:#fff;border:1px solid var(--line);border-radius:9px;padding:14px 15px 16px;position:relative;box-shadow:0 2px 10px rgba(16,24,40,.06)}
 .live p{color:#141414;font-size:14.5px;font-weight:700;line-height:1.55;margin-bottom:5px;word-break:break-word}
 .live p:last-child{margin-bottom:0}
@@ -325,10 +326,24 @@ const DETAIL_MAP=[
   {k:['安全','安心','放心'],list:['到家了师傅才出声','夜里那段开得特别稳']}
 ];
 const DETAIL_GENERIC=['一路顺顺当当','坐进去就很踏实','该到的时间一分不差'];
-function detailFor(p){
-  for(const g of DETAIL_MAP){if(g.k.some(k=>p.includes(k)))return pick(g.list)}
-  return pick(DETAIL_GENERIC);
+/* 每个卖点类别有自己的具象夸张，避免所有文案都"稳到能闭眼补个觉" */
+const BIG_MAP=[
+  {k:['干净','卫生','整洁','清洁'],list:['干净到能照见人影','连个烟味都闻不到','白得反光']},
+  {k:['新','车况'],list:['新到像刚提的车','座椅皮子还泛着光']},
+  {k:['稳','平稳','驾驶','技术'],list:['稳到能闭眼补个觉','杯子里的水纹丝不动','稳到没一个急刹']},
+  {k:['准时','快','响应','接驾','到得快'],list:['准到像掐着表来的','快到刚出楼门就到']},
+  {k:['空间','大','六座','宽敞','不挤','能坐'],list:['宽到能伸直腿','大到能躺下来','一车人坐满还空着']},
+  {k:['商务','体面','档次','高端','排面'],list:['体面到客户多看了两眼','讲究到像专车']},
+  {k:['舒适','舒服','软','静音','空调'],list:['舒服到不想下车','静到能听见自己呼吸','软到靠着就睡着']},
+  {k:['便宜','性价比','省','划算','实惠'],list:['省到以为算错了账','便宜得不像这个价']},
+  {k:['服务','贴心','态度','礼貌'],list:['周到到没话说','体贴到不用开口']}
+];
+function matchList(p,map,fallback){
+  for(const g of map){if(g.k.some(k=>p.includes(k)))return g.list}
+  return fallback;
 }
+function detailFor(p){return pick(matchList(p,DETAIL_MAP,DETAIL_GENERIC))}
+function bigFor(p){return pick(matchList(p,BIG_MAP,BIG))}
 
 /* ============ 工具函数 ============ */
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
@@ -336,12 +351,32 @@ function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Ma
 function $(id){return document.getElementById(id)}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800)}
 function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
-function ctx(){
+
+/* 轮转器：一轮内不重复，取完重新洗牌。用于把卖点/发问/误会均匀分散 */
+function cycler(list){
+  const arr=(list&&list.length)?list:[''];
+  let pool=shuffle(arr),i=0;
+  return function(){
+    if(i>=pool.length){pool=shuffle(arr);i=0}
+    return pool[i++];
+  };
+}
+/* 上下文工厂：卖点严格轮流分配，每条围绕不同卖点；各池子轮转去重 */
+function makeCtxFactory(){
   const pts=state.points.length?state.points:['服务好'];
   const sc=state.scenes.length?state.scenes:['出门'];
-  return{name:state.name||'这车',p1:pick(pts),p2:pick(pts),p3:pick(pts),scene:pick(sc),
-    moment:pick(MOMENT),ex:pick(EXCLAIM),who:pick(SOCIAL),say:pick(ASK),mis:pick(MISREAD),
-    big:pick(BIG),state:detailFor(pick(pts))};
+  const cp=cycler(pts),cs=cycler(sc),cm=cycler(MOMENT),cw=cycler(SOCIAL),
+        csay=cycler(ASK),cmis=cycler(MISREAD);
+  return function(pointOverride){
+    const p1=pointOverride||cp(),p2=cp(),p3=cp();
+    const wish=[
+      `想要${p1}的踏实`,`把${p1}安排好`,`一路都是${p1}`,
+      `有${p1}兜着`,`被${p1}照顾着`,`就图一个${p1}`
+    ];
+    return{name:state.name||'这车',p1,p2,p3,point:p1,scene:cs(),
+      moment:cm(),ex:pick(EXCLAIM),who:cw(),say:csay(),mis:cmis(),
+      big:bigFor(p1),state:detailFor(p1),wish:pick(wish)};
+  };
 }
 
 /* ============ 16 风格 × 4 句式 ============
@@ -365,15 +400,15 @@ const STYLES=[
 {id:'soul',name:'鸡汤金句体',icon:'💪',color:'#8b5cf6',feeling:'先退让、再铺陈、后顿悟、加油收尾，产品几乎不提',
  variants:[
   c=>['早一点没关系','晚一点也没关系',`每天${c.scene}的这条路`,'本就是重复的',`当你坐进${c.name}的车里`,c.state,'你就会觉得','今天也没那么难','加油!'],
-  c=>['慢一点没关系','绕一点也没关系','回家的这条路','本就是熬人的','当你不再将就','舒服自然就来了','别急','好的都在路上','加油!'],
+  c=>['慢一点没关系','绕一点也没关系','回家的这条路','本就是熬人的',c.wish,'就够让人安心了','别急','好的都在路上','加油!'],
   c=>['起步慢一点没关系','到得晚一点没关系','每天出门的那一刻','本就挺难的',`直到坐进${c.name}`,c.big,'你才会知道','路上也能喘口气','加油!'],
   c=>['加班久一点没关系','回得晚一点没关系','这座城市的夜里','本就有人撑着',`${c.name}把${c.p1}留给你`,'你就安心靠着','剩下的交给路','加油!']
  ]},
 {id:'warm',name:'情感陪伴体',icon:'🥰',color:'#ec4899',feeling:'把产品变成陪伴者：都让…替我陪着你',
  variants:[
-  c=>[`如果你也怕${c.p1}`,`那往后每个${c.scene}`,`都让${c.name}替我陪着你`],
-  c=>['如果你也赶时间🚗','那往后每个早高峰','都让准点的到达替我陪着你'],
-  c=>['如果你喜欢一家人整整齐齐🚗','那往后每次出门','都让宽宽的后排替我照顾他们'],
+  c=>[`如果你也想要${c.p1}🚗`,`那往后每个${c.scene}`,`都让${c.name}替我陪着你`],
+  c=>[`如果你也在意${c.p1}🚗`,`那往后每个${c.scene}`,`都让${c.state}替我陪着你`],
+  c=>[`如果你也想要${c.p1}🚗`,'那往后每次出门',`都让${c.name}替我照顾好`,'一路不将就'],
   c=>['你不在的那些路',`就让${c.name}替你走`,c.state,'替我照顾好你']
  ]},
 {id:'funny',name:'幽默搞笑体',icon:'🤣',color:'#f59e0b',feeling:'别人的一句反应 + 一个误会，轻描淡写不堆梗',
@@ -385,10 +420,10 @@ const STYLES=[
  ]},
 {id:'heal',name:'温馨治愈体',icon:'☀️',color:'#fb923c',feeling:'两行金句，把产品绑在一种情绪上，不描述功效',
  variants:[
-  c=>['舒服是没有预兆的抵达',`在${c.scene}来临前`],
-  c=>['体面是没有预兆的准时','在迟到来临前'],
-  c=>['安心是没有预兆的稳妥','在出发来临前'],
-  c=>['踏实是没有预兆的干净',`在${c.moment}`]
+  c=>[`${c.p1}是没有预兆的踏实`,`在${c.scene}来临前`],
+  c=>[`${c.p1}是没有预兆的安心`,'在出发来临前'],
+  c=>[`安心是没有预兆的${c.p1}`,`在${c.moment}`],
+  c=>[`踏实是没有预兆的${c.p1}`,'在迟到来临前']
  ]},
 {id:'worker',name:'打工人共鸣体',icon:'💼',color:'#3b82f6',feeling:'借他人一句话，落到打工人的一点体面',
  variants:[
@@ -493,22 +528,27 @@ function fillExample(kind){
 }
 
 /* ============ 生成 ============ */
-function buildBatch(makeCtx,n){
+function buildBatch(n,pointOverrides){
   const styles=STYLES.filter(s=>state.styles.has(s.id));
   if(!styles.length){toast('至少选一个风格');return null}
+  const makeCtx=makeCtxFactory();
+  const pts=state.points.length?state.points:['服务好'];
+  // 卖点轮流分配：确保一批里每个卖点都用到、且尽量均匀，不随机撞车
+  const pointGen=cycler(pointOverrides&&pointOverrides.length?pointOverrides:pts);
   const vi={},seq=[];
   for(let i=0;i<n;i++){
     const s=styles[i%styles.length];
     const idx=(vi[s.id]||0)%s.variants.length;
     vi[s.id]=(vi[s.id]||0)+1;
-    seq.push({s,idx,c:makeCtx()});
+    seq.push({s,idx,c:makeCtx(pointGen())});
   }
-  return shuffle(seq).map(({s,idx,c})=>({style:s,variant:idx+1,name:c.name,lines:s.variants[idx](c)}));
+  return shuffle(seq).map(({s,idx,c})=>({style:s,variant:idx+1,name:c.name,point:c.point,lines:s.variants[idx](c)}));
 }
 function generate(){
-  const r=buildBatch(ctx,+$('countRange').value);
+  const r=buildBatch(+$('countRange').value);
   if(!r)return;lastResults=r;render();
-  $('resultCount').textContent=`· ${r.length} 条 / ${new Set(r.map(x=>x.style.id)).size} 种风格`;
+  const pts=new Set(r.map(x=>x.point));
+  $('resultCount').textContent=`· ${r.length} 条 / ${new Set(r.map(x=>x.style.id)).size} 风格 / ${pts.size} 卖点`;
 }
 function parseList(s){return s?s.split(/[,，、]/).map(x=>x.trim()).filter(Boolean):[]}
 function genFromImg(){
@@ -519,16 +559,16 @@ function genFromImg(){
   state.imgPoints=parseList(ip);state.imgScenes=parseList(isc);state.imgFeel=parseList(ifeel);
   const out=[];
 
-  // 1) 仿制文案
+  // 1) 仿制文案（图片里识别到的细节轮流作为卖点分配）
   if(state.goals.has('copy')){
-    const makeC=()=>{
-      const c=ctx();
-      if(state.imgPoints.length){c.d1=pick(state.imgPoints);c.d2=pick(state.imgPoints);c.p1=c.d1}
-      if(state.imgScenes.length){c.scene=pick(state.imgScenes);c.moment=pick(state.imgScenes)}
-      return c;
-    };
-    const r=buildBatch(makeC,n);
-    if(r) r.forEach(x=>out.push({kind:'copy',...x}));
+    const pts=state.imgPoints.length?state.imgPoints:undefined;
+    const r=buildBatch(n,pts);
+    if(r){
+      r.forEach(x=>{
+        if(state.imgScenes.length){x.lines=x.lines.map(l=>l.replace(new RegExp(state.scenes.join('|')||'(?!x)x','g'),pick(state.imgScenes)))}
+        out.push({kind:'copy',...x});
+      });
+    }
   }
 
   // 2) 图片生成指令
@@ -602,6 +642,7 @@ function render(){
         <span class="card-idx">${String(i+1).padStart(2,'0')}</span>
         <span class="style-tag" style="background:${r.style.color}18;color:${r.style.color}">${r.style.icon} ${r.style.name}</span>
         <span class="var-tag">句式${r.variant}</span>
+        ${r.point?`<span class="point-tag">卖点·${esc(r.point)}</span>`:''}
         <span class="prod-tag">${esc(r.name)}</span>
       </div>
       <div class="live">${r.lines.map(l=>`<p>${esc(l)}</p>`).join('')}<div class="play"></div></div>
