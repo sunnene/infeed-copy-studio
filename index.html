@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>信息流文案工作台 · 说人话的爆款文案</title>
+<style>
+:root{
+  --bg:#f4f5f7;--panel:#ffffff;--panel2:#f8f9fb;--panel3:#eef0f4;
+  --text:#1a1d24;--muted:#6b7280;--dim:#9ca3af;
+  --orange:#f4662a;--orange-s:rgba(244,102,42,.09);--orange-b:rgba(244,102,42,.32);
+  --blue:#3b82f6;--blue-s:rgba(59,130,246,.09);
+  --green:#10b981;--line:#e5e7eb;--line2:#d6dae0;
+  --shadow:0 1px 3px rgba(16,24,40,.05),0 6px 20px rgba(16,24,40,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  line-height:1.6;padding:0 20px 80px;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 460px at 6% -6%,rgba(244,102,42,.07),transparent 60%),radial-gradient(800px 460px at 96% 0%,rgba(59,130,246,.06),transparent 60%);
+}
+.wrap{max-width:1240px;margin:0 auto}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--orange),#ff9a5c);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;box-shadow:0 4px 14px rgba(244,102,42,.28)}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.brand p{font-size:12px;color:var(--muted);margin-top:3px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line2);background:#fff;color:var(--text);border-radius:9px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;transition:.18s;font-family:inherit;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.btn:hover{background:var(--panel3);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--orange),#ff8b4a);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(244,102,42,.25)}
+.btn.primary:hover{box-shadow:0 6px 20px rgba(244,102,42,.38)}
+
+.layout{display:grid;grid-template-columns:370px 1fr;gap:20px;margin-top:22px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.ctrl{padding:20px}
+.ctrl h2,.out h2,.lib h2{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.ctrl h2 .dot,.out h2 .dot,.lib h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.field{margin-bottom:18px}
+.field>label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px;letter-spacing:.02em}
+.field .hint{font-size:10.5px;color:var(--dim);font-weight:400;margin-left:5px}
+
+.txt-input{width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:9px;color:var(--text);padding:10px 12px;font-size:13px;font-family:inherit;transition:.16s}
+.txt-input:focus{outline:none;border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px var(--orange-s)}
+.txt-input::placeholder{color:var(--dim)}
+.preset{display:flex;gap:6px;margin-top:8px}
+.preset button{border:1px solid var(--line2);background:#fff;color:var(--muted);border-radius:7px;padding:5px 11px;font-size:11.5px;cursor:pointer;transition:.16s;font-family:inherit}
+.preset button:hover{border-color:var(--orange);color:var(--orange)}
+
+.tagbox{display:flex;flex-wrap:wrap;gap:6px;background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:8px;min-height:42px;transition:.16s}
+.tagbox:focus-within{border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px var(--orange-s)}
+.tag{display:inline-flex;align-items:center;gap:5px;background:var(--orange-s);border:1px solid var(--orange-b);color:#c94f18;border-radius:6px;padding:4px 7px 4px 9px;font-size:11.5px;font-weight:600}
+.tag .x{cursor:pointer;opacity:.7;font-size:13px;line-height:1}
+.tag .x:hover{opacity:1}
+.tagbox input{flex:1;min-width:90px;background:transparent;border:none;outline:none;color:var(--text);font-size:12px;padding:4px 3px;font-family:inherit}
+.tagbox input::placeholder{color:var(--dim)}
+.tag-actions{display:flex;justify-content:space-between;margin-top:7px}
+.tag-actions a{font-size:11px;color:var(--orange);cursor:pointer;text-decoration:none;font-weight:600}
+.tag-actions a:hover{text-decoration:underline}
+.tag-actions .d{color:var(--dim)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line2);background:#fff;color:var(--muted);border-radius:7px;padding:6px 10px;font-size:12px;cursor:pointer;transition:.16s;user-select:none;font-family:inherit}
+.chip:hover{border-color:var(--orange);color:var(--orange)}
+.chip.on{background:var(--orange-s);border-color:var(--orange-b);color:#c94f18;font-weight:600}
+.chip.sm{font-size:11px;padding:5px 9px}
+.mini-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mini-row a{font-size:11.5px;color:var(--orange);cursor:pointer;text-decoration:none;font-weight:600}
+.mini-row a:hover{text-decoration:underline}
+.range-wrap{display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;accent-color:var(--orange);cursor:pointer}
+.count-badge{font-family:ui-monospace,Menlo,monospace;font-size:15px;font-weight:800;color:var(--orange);min-width:26px;text-align:right}
+
+.gen-btn{width:100%;border:none;border-radius:11px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;transition:.2s;font-family:inherit;background:linear-gradient(135deg,var(--orange),#ff8b4a);color:#fff;box-shadow:0 6px 18px rgba(244,102,42,.28)}
+.gen-btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.gen-hint{text-align:center;font-size:11px;color:var(--dim);margin-top:9px;line-height:1.6}
+
+.img-tool{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.drop{border:1.5px dashed var(--line2);border-radius:11px;padding:15px 12px;text-align:center;cursor:pointer;transition:.18s;background:var(--panel2)}
+.drop:hover{border-color:var(--blue);background:var(--blue-s)}
+.drop .ic{font-size:22px;margin-bottom:3px}
+.drop p{font-size:12px;color:var(--muted);line-height:1.5}
+.drop b{color:var(--text)}
+.drop input{display:none}
+.preview{display:none;margin-top:10px;position:relative}
+.preview img{width:100%;border-radius:9px;border:1px solid var(--line2);max-height:170px;object-fit:cover}
+.preview .rm{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);border:none;color:#fff;cursor:pointer;font-size:13px}
+.img-fields{display:none;margin-top:10px}
+.img-fields input,.img-fields select{width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);padding:9px 11px;font-size:12.5px;font-family:inherit;margin-bottom:7px}
+.img-fields input:focus,.img-fields select:focus{outline:none;border-color:var(--blue);background:#fff}
+.img-fields .lbl{font-size:11px;color:var(--muted);margin:2px 0 5px;display:block}
+
+.out{padding:20px;min-height:400px}
+.out-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.out-head .right{display:flex;gap:7px}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:340px;color:var(--dim);text-align:center}
+.empty .big{font-size:46px;opacity:.4;margin-bottom:12px}
+.empty p{font-size:13px;line-height:1.8}
+.empty b{color:var(--muted)}
+
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:620px){.cards{grid-template-columns:1fr}}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:15px;position:relative;animation:in .35s ease both;transition:.18s}
+.card:hover{border-color:var(--line2);box-shadow:0 8px 24px rgba(16,24,40,.08);transform:translateY(-2px)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card-top{display:flex;align-items:center;gap:7px;margin-bottom:12px;flex-wrap:wrap}
+.card-idx{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--dim)}
+.style-tag{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:5px}
+.prod-tag{font-size:10.5px;padding:3px 8px;border-radius:5px;margin-left:auto;background:var(--blue-s);color:#2563eb;font-weight:600}
+.var-tag{font-size:10px;color:var(--dim);font-family:ui-monospace,Menlo,monospace}
+.live{background:#fff;border:1px solid var(--line);border-radius:9px;padding:14px 15px 16px;position:relative;box-shadow:0 2px 10px rgba(16,24,40,.06)}
+.live p{color:#141414;font-size:14.5px;font-weight:700;line-height:1.55;margin-bottom:5px;word-break:break-word}
+.live p:last-child{margin-bottom:0}
+.live .play{position:absolute;right:9px;bottom:8px;width:19px;height:19px;border-radius:50%;background:rgba(0,0,0,.28)}
+.live .play::after{content:"";position:absolute;left:7px;top:5px;border-left:6px solid #fff;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.card-foot{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
+.icon-btn{border:1px solid var(--line2);background:#fff;color:var(--muted);border-radius:7px;padding:5px 10px;font-size:11px;cursor:pointer;transition:.16s;font-family:inherit}
+.icon-btn:hover{border-color:var(--orange);color:var(--orange)}
+
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:#1f2430;color:#fff;padding:11px 20px;border-radius:10px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.28s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.lib{margin-top:20px;padding:20px}
+.lib-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:960px){.lib-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.lib-grid{grid-template-columns:1fr}}
+.lib-item{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:13px;cursor:pointer;transition:.18s}
+.lib-item:hover{border-color:var(--orange);transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.06)}
+.lib-item .n{font-size:11px;color:var(--dim);font-family:ui-monospace,Menlo,monospace}
+.lib-item h4{font-size:13.5px;margin:4px 0 6px;display:flex;align-items:center;gap:6px}
+.lib-item p{font-size:11.5px;color:var(--muted);line-height:1.55}
+.lib-item .vc{font-size:10.5px;color:var(--green);margin-top:6px;font-weight:600}
+.lib-collapse{cursor:pointer;user-select:none}
+.lib-collapse .chev{float:right;color:var(--muted);font-size:12px;transition:.2s}
+.lib-body.closed{display:none}
+.note-bar{margin-top:20px;font-size:12px;color:var(--muted);line-height:1.9;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.note-bar b{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">✦</div>
+    <div><h1>信息流文案工作台</h1><p>说人话的爆款文案 · 具体场景 / 真实情绪 / 多句式</p></div>
+  </div>
+  <div class="top-actions">
+    <button class="btn" onclick="copyAll()">复制全部</button>
+    <button class="btn" onclick="exportTxt()">导出 TXT</button>
+    <button class="btn" onclick="clearAll()">清空</button>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="panel ctrl">
+    <h2><span class="dot"></span>生成设置</h2>
+
+    <div class="field">
+      <label>产品名称<span class="hint">可随意填写</span></label>
+      <input class="txt-input" id="prodName" value="甄选快车" oninput="state.name=this.value" placeholder="如：甄选快车 / 六座专车 / 任意产品">
+      <div class="preset">
+        <button onclick="applyPreset('kuai')">甄选快车</button>
+        <button onclick="applyPreset('liu')">六座专车</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>卖点<span class="hint">回车添加，会自动翻译成生活细节</span></label>
+      <div class="tagbox" id="pointBox"><input id="pointInput" placeholder="输入卖点后回车" onkeydown="addTag(event,'points')"></div>
+      <div class="tag-actions"><a class="d" onclick="resetPoints()">恢复默认</a><a onclick="fillExample('points')">填入示例</a></div>
+    </div>
+
+    <div class="field">
+      <label>使用场景<span class="hint">回车添加</span></label>
+      <div class="tagbox" id="sceneBox"><input id="sceneInput" placeholder="输入场景后回车" onkeydown="addTag(event,'scenes')"></div>
+      <div class="tag-actions"><a class="d" onclick="resetScenes()">恢复默认</a><a onclick="fillExample('scenes')">填入示例</a></div>
+    </div>
+
+    <div class="field">
+      <div class="mini-row"><label>文案风格（可多选）</label><a onclick="toggleAllStyles()">全选 / 清空</a></div>
+      <div class="chips" id="styleChips"></div>
+    </div>
+
+    <div class="field">
+      <div class="mini-row"><label>生成数量</label></div>
+      <div class="range-wrap">
+        <input type="range" id="countRange" min="4" max="40" value="12" oninput="document.getElementById('countVal').textContent=this.value">
+        <span class="count-badge" id="countVal">12</span>
+      </div>
+    </div>
+
+    <button class="gen-btn" onclick="generate()">✨ 一键生成文案</button>
+    <p class="gen-hint">卖点自动翻译成具体生活细节，不写"高端大气"<br>每种风格 4 套句式轮换，同风格也不重样</p>
+
+    <div class="img-tool">
+      <h2 style="margin-bottom:12px"><span class="dot" style="background:var(--blue)"></span>图片 / 视频出文案</h2>
+      <div class="drop" onclick="document.getElementById('imgInput').click()">
+        <div class="ic">🖼️</div>
+        <p>点击上传图片<br><b>先看图，再造句</b></p>
+        <input type="file" id="imgInput" accept="image/*" onchange="onImg(event)">
+      </div>
+      <div class="preview" id="preview"><img id="prevImg" src=""><button class="rm" onclick="rmImg()">×</button></div>
+      <div class="img-fields" id="imgFields">
+        <span class="lbl">图中细节（用逗号分隔，越具体越好）</span>
+        <input id="imgPoint" placeholder="如：车里开着暖风，后座放着孩子玩具">
+        <span class="lbl">画面场景（留空则用上方场景）</span>
+        <input id="imgScene" placeholder="如：下暴雨那天，加班到十一点">
+        <span class="lbl">生成条数</span>
+        <select id="imgCount"><option>1</option><option>3</option><option selected>5</option><option>8</option><option>10</option></select>
+        <button class="btn primary" style="width:100%;margin-top:4px" onclick="genFromImg()">按这张图生成</button>
+      </div>
+      <p style="font-size:11px;color:var(--dim);margin-top:9px;line-height:1.6">💡 也可把图片/视频直接发给 WorkBuddy，自动识别画面后按本模板库产出文案。</p>
+    </div>
+  </aside>
+
+  <section class="panel out">
+    <div class="out-head">
+      <h2><span class="dot"></span>生成结果 <span id="resultCount" style="color:var(--muted);font-weight:500"></span></h2>
+      <div class="right"><button class="btn" onclick="generate()">换一批</button></div>
+    </div>
+    <div id="result">
+      <div class="empty">
+        <div class="big">✦</div>
+        <p><b>产品、卖点、场景都能自己填，选好风格点「一键生成」</b><br>卖点会被翻译成具体生活细节，读起来像真人发的，不像广告。</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="panel lib">
+  <h2 class="lib-collapse" onclick="toggleLib()"><span class="dot" style="background:var(--green)"></span>16 种风格模板库 <span class="chev" id="chev">收起 ▲</span></h2>
+  <div class="lib-body" id="libBody"><div class="lib-grid" id="libGrid"></div></div>
+</section>
+
+<div class="note-bar">
+  <b>为什么这样写更像人话：</b>抖音现在能停住人的文案，靠的是具体细节而不是漂亮词。同样是说"干净"，"车内干净到能照见自己"是广告腔，"上车没有上次那股烟味、座椅上连零食渣都没有"才是真人会发的内容。本工具会把你填的抽象卖点自动翻译成这类生活细节，再配上"谁懂啊""真的会谢""本来没抱期待"这类真实情绪，避免自我感动和堆砌术语。粗俗自称已全部改为「姐 / 本姑娘 / 咱」。
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 默认数据 ============ */
+const PRESET={
+  kuai:{name:'甄选快车',points:['车内干净','司机稳','准时接驾','车新','响应快','不绕路'],scenes:['通勤路上','早高峰','赶飞机','下雨天','加班到很晚','接送孩子']},
+  liu:{name:'六座专车',points:['六座大空间','全家出行','商务接待','后排宽敞','坐着不挤','体面'],scenes:['全家出游','接送客户','机场接送','节假日回家','带娃出门']}
+};
+const EXCLAIM=['谁懂啊','真的会谢','救命','绝了','我愣了一下','说出去没人信','本来没抱期待','也没谁了'];
+const SOCIAL=['同事','朋友','搭子','闺蜜','客户','我妈','邻座'];
+const MOMENT=['早上七点半','昨天加班到十一点','下暴雨那天','赶飞机那次','周末早上','深夜下班','接送孩子那回'];
+
+let state={
+  name:'甄选快车',
+  points:[...PRESET.kuai.points],
+  scenes:[...PRESET.kuai.scenes],
+  styles:new Set(),
+  imgPoints:[],imgScenes:[]
+};
+let lastResults=[];
+
+/* ============ 卖点 → 生活细节翻译库 ============
+   核心：把抽象卖点翻译成真人会说出来的具体场景，避免广告腔。 */
+const DETAIL_MAP=[
+  {k:['干净','卫生','整洁','清洁'],list:['座椅上连个零食渣都没有','车里没有上次那股烟味','脚垫是干净的','车门一开没有那股闷味','闻不到一点乱七八糟的味道']},
+  {k:['新','车况'],list:['座椅皮子摸着还是新的','车里还有点新车的味道','中控屏亮得很清楚','车身洗得发亮']},
+  {k:['稳','平稳','驾驶','技术'],list:['过减速带我手里的奶茶一点没洒','起步没有猛地一窜','一路没一个急刹','拐弯的时候手机在腿上纹丝不动']},
+  {k:['准时','快','响应','接驾','到得快'],list:['我刚出单元门车就停在面前了','约的几点就几点到','路边站了不到半分钟','以为还要等，结果两分钟就到了']},
+  {k:['空间','大','六座','宽敞','不挤','能坐'],list:['后排坐三个人谁也不用挤','我妈坐进去说腿能伸直','婴儿车直接塞进后备箱','三排坐满还能放行李']},
+  {k:['服务','贴心','态度','礼貌'],list:['师傅主动下车帮我搬东西','一句话没多说但处处到位','说了句"不着急，慢慢来"','临下车提醒我手机别落']},
+  {k:['商务','体面','档次','高端','排面'],list:['客户上车瞄了眼内饰说挺讲究','下车时客户说了句下次还叫这个','一路很安静，正好处理了两个电话']},
+  {k:['便宜','性价比','省','划算','实惠'],list:['结账比我预想的少了一截','这个价坐出专车的感觉','同样的路，花的钱更少了']},
+  {k:['舒适','舒服','软','静音','空调'],list:['座椅软硬刚好，靠着就睡着了','车里安安静静的','空调温度刚刚好','一路开着淡淡的风']},
+  {k:['安全','安心','放心'],list:['师傅全程双手扶着方向盘','夜里那段路开得特别稳','到家了才提醒我到了']}
+];
+const DETAIL_GENERIC=['车里开着暖风，上车那一刻很舒服','师傅提前把空调开好了','一路没遇到堵','座位干干净净的，坐着挺自在'];
+function detailFor(p){
+  for(const g of DETAIL_MAP){if(g.k.some(k=>p.includes(k)))return pick(g.list)}
+  return pick(DETAIL_GENERIC);
+}
+
+/* ============ 工具函数 ============ */
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function $(id){return document.getElementById(id)}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800)}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function ctx(){
+  const pts=state.points.length?state.points:['服务好'];
+  const sc=state.scenes.length?state.scenes:['出门'];
+  return{name:state.name||'这车',p1:pick(pts),p2:pick(pts),p3:pick(pts),scene:pick(sc),
+    d1:detailFor(state.points.length?pick(pts):'服务好'),d2:detailFor(pick(pts)),
+    moment:pick(MOMENT),ex:pick(EXCLAIM),social:pick(SOCIAL)};
+}
+
+/* ============ 16 风格 × 4 人味句式 ============
+   每种风格情绪质感一致，但句式结构明显不同；内容全部落到具体细节。 */
+const STYLES=[
+{id:'shock',name:'效果震惊体',icon:'😱',color:'#f4662a',feeling:'本来没期待，结果被一个细节惊到，忍不住想安利',
+ variants:[
+  c=>[`${c.moment}，随手叫了${c.name}`,'本来没抱什么期待',`上车那一下我愣住了`,c.d1,c.ex,`${c.social}还以为我换车了`],
+  c=>['昨天真被一辆车惊到了',`就是那个${c.d1}`,'我坐进去愣了两秒','说出去没人信',`现在出门只认${c.name}`],
+  c=>['本来想吐槽一下打车',`结果${c.d1}`,'一个是真没夸张','谁懂啊','差点以为自己升级了'],
+  c=>[`谁能想到${c.moment}`,`叫的${c.name}会这么到位`,c.d1,'我当场就安静了','真的会谢']
+ ]},
+{id:'result',name:'大结果体',icon:'🎯',color:'#ef4444',feeling:'极简，一句话总结这趟真的值',
+ variants:[
+  c=>[`${c.scene}这一趟`,`舒服得有点过分`,c.d1,c.d2],
+  c=>['今天运气爆棚',`叫到一辆${c.d1}的车`,`${c.d2}`,'这波属实赢麻了'],
+  c=>['本来只想凑合一下',`结果${c.d1}`,c.d2,'没一个地方将就'],
+  c=>['一句话总结这趟','值',`${c.d1}，${c.d2}`]
+ ]},
+{id:'soul',name:'鸡汤金句体',icon:'💪',color:'#8b5cf6',feeling:'温柔自愈，通勤也是生活，收尾给点力气',
+ variants:[
+  c=>['通勤熬一点没关系','加班晚一点也没关系',`每天${c.scene}的这条路`,'本就挺难的',`但坐进车里那一下`,c.d1,'你会觉得','今天也没那么糟','到家了，好好睡一觉'],
+  c=>['不是每天都要打满分',`路上能喘口气就够了`,c.d1,'刚好让人缓过来','别太为难自己','慢慢来，会好的'],
+  c=>['允许自己今天什么都不想','把路交给别人',`把${c.d1}留给自己`,'这不是浪费','是给自己充会儿电','到站了再重新出发'],
+  c=>['日子是一天一天过的',`${c.scene}这段也是`,`当你不再将就`,'舒服自然就来了','别急','好的都在路上','相信我。']
+ ]},
+{id:'warm',name:'情感陪伴体',icon:'🥰',color:'#ec4899',feeling:'被默默照顾的托付感，不煽情但暖',
+ variants:[
+  c=>['你不用说要去哪',`师傅会稳稳把你送到`,c.d1,'路上的这份踏实','是真的'],
+  c=>[`${c.moment}`,`${c.d1}`,'没人多说什么','但都被照顾到了','这一路挺安心'],
+  c=>['有些照顾不用讲出来',`比如${c.d1}`,'比如准时到楼下',`${c.name}替我`,'把话说完'],
+  c=>['我不在的那些路',`就让${c.name}替你走`,c.d1,'都替我照顾好了','别怕，一路有人']
+ ]},
+{id:'funny',name:'幽默搞笑体',icon:'🤣',color:'#f59e0b',feeling:'反差段子，自嘲式吐槽，收尾有梗',
+ variants:[
+  c=>['本来只想随便叫一辆',`结果${c.d1}`,'我对着车门愣了一下','朋友说我大惊小怪','但真香'],
+  c=>[`我怀疑${c.name}偷偷卷了同行`,c.d1,'还要不要别人活了','反正我先用为敬'],
+  c=>['朋友问我最近怎么这么快乐',`我说我学会了叫${c.name}`,`${c.d1}`,'人直接被惯坏了'],
+  c=>['打车前：能到家就行','打车后：不能将就',`${c.d1}`,'是我没出息了']
+ ]},
+{id:'heal',name:'温馨治愈体',icon:'☀️',color:'#fb923c',feeling:'柔和的氛围感，慢下来，一点小确幸',
+ variants:[
+  c=>[`${c.moment}`,'窗外的灯一盏盏往后退',`车里${c.d1}`,'这一路，慢慢走也挺好'],
+  c=>['今天的疲惫','在上车那一刻松了一点',`${c.d1}`,'原来被照顾是这种感觉'],
+  c=>[`${c.scene}的路上`,c.d1,'风刚刚好','谁也不催谁','突然就不着急了'],
+  c=>['雨下得不大','车开得很稳',`${c.d1}`,'这样的夜晚','好像也没那么难']
+ ]},
+{id:'worker',name:'打工人共鸣体',icon:'💼',color:'#3b82f6',feeling:'职场自嘲，打工人的小体面',
+ variants:[
+  c=>['打工人的命也是命',`${c.scene}不能将就`,`${c.name}：${c.d1}`,'把体面还给生活'],
+  c=>['加班已经够累了','路上就别再受气',`${c.d1}`,'是我给自己最后的温柔'],
+  c=>['老板画的饼吃不饱',`但${c.d1}很实在`,'今天也要好好回家'],
+  c=>['一天最松弛的时候','是下班上车那一下',`${c.d1}`,'工资晚点发都认了']
+ ]},
+{id:'boss',name:'拽姐自信体',icon:'😎',color:'#f43f5e',feeling:'文明版拽，不将就、有掌控感',
+ variants:[
+  c=>[`${c.scene}这种事`,`${pick(['姐','本姑娘','咱'])}从不将就`,`${c.name}的${c.d1}`,'刚好配得上我的标准'],
+  c=>['安排自己这点事','我向来不手软',c.d1,'一步到位，不解释'],
+  c=>['我的时间很贵',`交给${c.name}就对了`,`${c.d1}`,'省心是基本操作'],
+  c=>[`${c.moment}`,'我没犹豫',`${c.d1}`,'姐的出行，从不打折']
+ ]},
+{id:'homophone',name:'谐音梗体',icon:'🎭',color:'#14b8a6',feeling:'机智俏皮，轻松不用力',
+ variants:[
+  c=>['别人都在卷',c.name.includes('甄')?'我选择“甄”选':'我选省心',`${c.d1}`,'稳稳拿捏'],
+  c=>['生活需要一点“稳”',`${c.name}给的就是稳`,c.d1,'舒服得刚刚好'],
+  c=>['说出来你可能不信','我“座”上瘾了',c.d1,'一路都“座”得很安心'],
+  c=>['不卷了','我选真省心',`${c.d1}`,'是真香']
+ ]},
+{id:'fortune',name:'玄学转运体',icon:'🔮',color:'#8b5cf6',feeling:'仪式感玄学，有点好玩的迷信',
+ variants:[
+  c=>[`今日宜：叫${c.name}`,'忌：挤地铁、将就、内耗',`${c.d1}`,'水逆退散'],
+  c=>['最近有点水逆','直到那天叫了'+c.name,c.d1,'运气突然就顺了'],
+  c=>['出门前算了一卦','宜：不将就',`${c.name}安排上`,`${c.d1}，一路顺顺顺`],
+  c=>['星座说今天适合出门',`我加了${c.name}这个buff`,c.d1,'稳了']
+ ]},
+{id:'chill',name:'松弛感体',icon:'🌿',color:'#10b981',feeling:'不赶时间，旷野感，允许慢一点',
+ variants:[
+  c=>['人生是旷野',`${c.scene}也是`,`${c.name}的${c.d1}`,'让我也能松弛一下'],
+  c=>['不赶时间的时候',`才发现路上也挺美`,c.d1,'慢下来原来是这种感觉'],
+  c=>['把节奏交给自己','把路交给'+c.name,c.d1,'刚刚好，不慌不忙'],
+  c=>['允许自己晚到五分钟',`${c.d1}`,'替我兜住了从容','这一程很松弛']
+ ]},
+{id:'buddy',name:'搭子体',icon:'👯',color:'#ec4899',feeling:'找个靠谱出行搭子，不寒暄的陪伴',
+ variants:[
+  c=>[`找一个${c.p1}的出行搭子`,'不用寒暄，不问去哪',`${c.d1}`,'懂我的赶时间'],
+  c=>['我的出行搭子找到了','不聊天，不尴尬',`${c.d1}`,'懂我的每一次出发'],
+  c=>['搭子不用多',`一个${c.name}就够`,c.d1,'每次都在，从不掉链子'],
+  c=>['找个聊得来的搭子很难',`找个${c.d1}的很容易`,'它不说话','但每次都让人安心']
+ ]},
+{id:'clout',name:'显眼包体',icon:'🎪',color:'#f59e0b',feeling:'对比反差，主打一个体面',
+ variants:[
+  c=>['在路边站成显眼包','不如在车里坐得舒服',`${c.name}：${c.d1}`,'主打一个体面'],
+  c=>['别人在风里等车','我在车里'+c.d1,'同样一趟路','体验差得不是一点半点'],
+  c=>['同样是打车','有人一路将就',`我${c.d1}`,'这事儿我还是挺在行的'],
+  c=>['显眼包可以有','但淋雨的不该是我',`${c.name}安排${c.d1}`,'我负责优雅']
+ ]},
+{id:'crazy',name:'发疯文学体',icon:'🤯',color:'#ef4444',feeling:'情绪爆炸，夸张呼喊，网络感拉满',
+ variants:[
+  c=>['谁懂啊家人们！！',`${c.name}的${c.d1}`,'直接让我DNA动了','这体验我能吹一整年'],
+  c=>['啊啊啊啊！！',`${c.d1}`,'我要尖叫了','这是什么神仙体验'],
+  c=>['我不理解','为什么现在才遇到'+c.name,c.d1,'救命啊真的会谢'],
+  c=>['发疯预警！！',`${c.scene}坐上${c.name}`,`${c.d1}`,'我已经语无伦次了']
+ ]},
+{id:'noinner',name:'拒绝内耗体',icon:'🧘',color:'#0ea5e9',feeling:'不纠结、果断、省心',
+ variants:[
+  c=>['等车不内耗','一叫就走',`${c.name}的${c.d1}`,'治好了我的选择困难'],
+  c=>['纠结最耗人',`${c.name}直接替我决定`,c.d1,'没什么好想的'],
+  c=>['不做选择','直接'+c.name,c.d1,'内耗这个词不认识'],
+  c=>['别想了',`叫${c.name}就完了`,c.d1,'省心是第一生产力']
+ ]},
+{id:'mbti',name:'i人/e人体',icon:'🔋',color:'#6366f1',feeling:'社恐社牛的真实共鸣',
+ variants:[
+  c=>['i人打车的快乐谁懂','不用寒暄，不用社交',`${c.d1}`,'是我的移动充电站'],
+  c=>['e人出门自带热闹','但上了'+c.name,`${c.d1}`,'也能安静待一会儿'],
+  c=>['i人的理想出行：','不寒暄，不闲聊',`${c.d1}`,'是我和世界之间的缓冲垫'],
+  c=>['作为e人我承认','有时候也想安静一会',`${c.d1}`,'给了我这个空间']
+ ]}
+];
+
+/* ============ chips / tags ============ */
+function renderStyles(){
+  $('styleChips').innerHTML=STYLES.map(s=>`<button class="chip sm ${state.styles.has(s.id)?'on':''}" data-style="${s.id}" onclick="toggleStyle('${s.id}')">${s.icon} ${s.name}</button>`).join('');
+}
+function renderTags(kind){
+  const box=kind==='points'?$('pointBox'):$('sceneBox');
+  const input=kind==='points'?$('pointInput'):$('sceneInput');
+  box.innerHTML=state[kind].map((t,i)=>`<span class="tag">${esc(t)}<span class="x" onclick="rmTag('${kind}',${i})">×</span></span>`).join('');
+  box.appendChild(input);
+}
+function toggleStyle(id){state.styles.has(id)?state.styles.delete(id):state.styles.add(id);renderStyles()}
+function toggleAllStyles(){state.styles.size===STYLES.length?state.styles.clear():STYLES.forEach(s=>state.styles.add(s.id));renderStyles()}
+function addTag(e,kind){
+  if(e.key!=='Enter')return;e.preventDefault();
+  const v=e.target.value.trim();
+  if(v){v.split(/[,，、]/).map(s=>s.trim()).filter(Boolean).forEach(x=>{if(!state[kind].includes(x))state[kind].push(x)});e.target.value='';renderTags(kind)}
+}
+function rmTag(kind,i){state[kind].splice(i,1);renderTags(kind)}
+function applyPreset(k){
+  const p=PRESET[k];state.name=p.name;state.points=[...p.points];state.scenes=[...p.scenes];
+  $('prodName').value=p.name;renderTags('points');renderTags('scenes');toast(`已载入「${p.name}」`);
+}
+function resetPoints(){state.points=[...PRESET.kuai.points];renderTags('points')}
+function resetScenes(){state.scenes=[...PRESET.kuai.scenes];renderTags('scenes')}
+function fillExample(kind){
+  if(kind==='points'){state.points=['车内没有异味','过减速带水杯不洒','师傅提前到楼下'];renderTags('points')}
+  else{state.scenes=['下雨天','加班到很晚','周末带娃出门'];renderTags('scenes')}
+}
+
+/* ============ 生成 ============ */
+function buildBatch(makeCtx,n){
+  const styles=STYLES.filter(s=>state.styles.has(s.id));
+  if(!styles.length){toast('至少选一个风格');return null}
+  const vi={},seq=[];
+  for(let i=0;i<n;i++){
+    const s=styles[i%styles.length];
+    const idx=(vi[s.id]||0)%s.variants.length;
+    vi[s.id]=(vi[s.id]||0)+1;
+    seq.push({s,idx,c:makeCtx()});
+  }
+  return shuffle(seq).map(({s,idx,c})=>({style:s,variant:idx+1,name:c.name,lines:s.variants[idx](c)}));
+}
+function generate(){
+  const r=buildBatch(ctx,+$('countRange').value);
+  if(!r)return;lastResults=r;render();
+  $('resultCount').textContent=`· ${r.length} 条 / ${new Set(r.map(x=>x.style.id)).size} 种风格`;
+}
+function genFromImg(){
+  const n=+$('imgCount').value;
+  const ip=$('imgPoint').value.trim(),isc=$('imgScene').value.trim();
+  if(!ip&&!isc){toast('请至少填一项图中细节');return}
+  state.imgPoints=ip?ip.split(/[,，、]/).map(s=>s.trim()).filter(Boolean):[];
+  state.imgScenes=isc?isc.split(/[,，、]/).map(s=>s.trim()).filter(Boolean):[];
+  const makeC=()=>{
+    const c=ctx();
+    if(state.imgPoints.length){c.d1=pick(state.imgPoints);c.d2=pick(state.imgPoints);c.p1=c.d1}
+    if(state.imgScenes.length){c.scene=pick(state.imgScenes);c.moment=pick(state.imgScenes)}
+    return c;
+  };
+  const r=buildBatch(makeC,n);
+  if(!r)return;lastResults=r;render();
+  $('resultCount').textContent=`· 图片定制 ${r.length} 条`;
+  toast(`已按图片生成 ${r.length} 条`);
+}
+function render(){
+  $('result').innerHTML=lastResults.length?`<div class="cards">${lastResults.map((r,i)=>`
+    <div class="card">
+      <div class="card-top">
+        <span class="card-idx">${String(i+1).padStart(2,'0')}</span>
+        <span class="style-tag" style="background:${r.style.color}18;color:${r.style.color}">${r.style.icon} ${r.style.name}</span>
+        <span class="var-tag">句式${r.variant}</span>
+        <span class="prod-tag">${esc(r.name)}</span>
+      </div>
+      <div class="live">${r.lines.map(l=>`<p>${esc(l)}</p>`).join('')}<div class="play"></div></div>
+      <div class="card-foot"><button class="icon-btn" onclick="copyOne(${i})">复制文案</button></div>
+    </div>`).join('')}</div>`:'';
+}
+
+/* ============ 操作 ============ */
+function asText(r){return r.lines.join('\n')}
+function copyText(t,m){navigator.clipboard.writeText(t).then(()=>toast(m||'已复制')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast(m||'已复制')})}
+function copyOne(i){copyText(asText(lastResults[i]),'这条已复制')}
+function copyAll(){if(!lastResults.length){toast('还没有文案');return}copyText(lastResults.map((r,i)=>`【${i+1}·${r.style.name}·${esc(r.name)}】\n${asText(r)}`).join('\n\n'),'全部已复制')}
+function exportTxt(){if(!lastResults.length){toast('还没有文案');return}const txt=lastResults.map((r,i)=>`【${i+1}】${r.style.name} · ${r.name}\n${asText(r)}`).join('\n\n');const b=new Blob([txt],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='信息流文案.txt';a.click();URL.revokeObjectURL(a.href);toast('已导出')}
+function clearAll(){lastResults=[];render();$('resultCount').textContent='';toast('已清空')}
+
+/* ============ 图片 ============ */
+function onImg(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{$('prevImg').src=ev.target.result;$('preview').style.display='block';$('imgFields').style.display='block';toast('图片已载入，填细节就能出多条')};r.readAsDataURL(f)}
+function rmImg(){$('imgInput').value='';$('preview').style.display='none';$('imgFields').style.display='none'}
+
+/* ============ 模板库 ============ */
+function renderLib(){$('libGrid').innerHTML=STYLES.map((s,i)=>`<div class="lib-item" onclick="quickGen('${s.id}')"><div class="n">${String(i+1).padStart(2,'0')}</div><h4>${s.icon} ${s.name}</h4><p>${s.feeling}</p><div class="vc">${s.variants.length} 套句式 · 点击试用</div></div>`).join('')}
+function quickGen(id){state.styles=new Set([id]);renderStyles();generate();window.scrollTo({top:260,behavior:'smooth'});toast(`已切换到「${STYLES.find(s=>s.id===id).name}」`)}
+function toggleLib(){const b=$('libBody');b.classList.toggle('closed');$('chev').textContent=b.classList.contains('closed')?'展开 ▼':'收起 ▲'}
+
+/* init */
+STYLES.forEach(s=>state.styles.add(s.id));
+renderStyles();renderTags('points');renderTags('scenes');renderLib();
+</script>
+</body>
+</html>
