@@ -93,6 +93,21 @@ input[type=range]{flex:1;accent-color:var(--orange);cursor:pointer}
 .img-fields input,.img-fields select{width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);padding:9px 11px;font-size:12.5px;font-family:inherit;margin-bottom:7px}
 .img-fields input:focus,.img-fields select:focus{outline:none;border-color:var(--blue);background:#fff}
 .img-fields .lbl{font-size:11px;color:var(--muted);margin:2px 0 5px;display:block}
+.frames{display:none;gap:6px;margin-top:10px;flex-wrap:wrap}
+.frames img{width:64px;height:46px;object-fit:cover;border-radius:6px;border:1px solid var(--line2);cursor:pointer;transition:.16s}
+.frames img:hover{border-color:var(--orange);transform:scale(1.05)}
+.frames .fl{width:100%;font-size:10.5px;color:var(--dim);margin-bottom:2px}
+.goal-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+
+.cmd-card{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;padding:15px;position:relative;animation:in .35s ease both}
+.cmd-card.img{border-left-color:var(--green)}
+.cmd-card.video{border-left-color:var(--purple)}
+.cmd-card .ct{display:flex;align-items:center;gap:7px;margin-bottom:10px;flex-wrap:wrap}
+.cmd-card .ct .style-tag{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:5px}
+.cmd-card .ct .prod-tag{font-size:10.5px;margin-left:auto;padding:3px 8px;border-radius:5px;background:var(--panel3);color:var(--muted)}
+.cmd-prompt{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 13px;color:#1a1d24;font-size:12.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,monospace}
+.cmd-tip{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.6}
+.cmd-tip b{color:var(--orange)}
 
 .out{padding:20px;min-height:400px}
 .out-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
@@ -198,23 +213,28 @@ input[type=range]{flex:1;accent-color:var(--orange);cursor:pointer}
     <p class="gen-hint">卖点自动翻译成具体生活细节，不写"高端大气"<br>每种风格 4 套句式轮换，同风格也不重样</p>
 
     <div class="img-tool">
-      <h2 style="margin-bottom:12px"><span class="dot" style="background:var(--blue)"></span>图片 / 视频出文案</h2>
+      <h2 style="margin-bottom:12px"><span class="dot" style="background:var(--blue)"></span>仿爆款 · 图文视频</h2>
       <div class="drop" onclick="document.getElementById('imgInput').click()">
-        <div class="ic">🖼️</div>
-        <p>点击上传图片<br><b>先看图，再造句</b></p>
-        <input type="file" id="imgInput" accept="image/*" onchange="onImg(event)">
+        <div class="ic">🎬</div>
+        <p>上传爆款图片或视频<br><b>分析内容 → 仿文案 / 出图 / 出片</b></p>
+        <input type="file" id="imgInput" accept="image/*,video/*" onchange="onImg(event)">
       </div>
-      <div class="preview" id="preview"><img id="prevImg" src=""><button class="rm" onclick="rmImg()">×</button></div>
+      <div class="preview" id="preview"><img id="prevImg" src="" style="display:none"><video id="prevVideo" src="" controls playsinline style="display:none;width:100%;border-radius:9px"></video><button class="rm" onclick="rmImg()">×</button></div>
+      <div class="frames" id="frames"><div class="fl">🎞️ 已抽取关键帧（点击可放大查看）</div></div>
       <div class="img-fields" id="imgFields">
-        <span class="lbl">图中细节（用逗号分隔，越具体越好）</span>
-        <input id="imgPoint" placeholder="如：车里开着暖风，后座放着孩子玩具">
-        <span class="lbl">画面场景（留空则用上方场景）</span>
+        <span class="lbl">① 画面里有什么（逗号分隔，越具体越好）</span>
+        <input id="imgPoint" placeholder="如：女司机开车，后座孩子睡着，车里暖光">
+        <span class="lbl">② 场景 / 时间 / 天气</span>
         <input id="imgScene" placeholder="如：下暴雨那天，加班到十一点">
-        <span class="lbl">生成条数</span>
+        <span class="lbl">③ 想模仿的感觉（逗号分隔）</span>
+        <input id="imgFeel" placeholder="如：真实生活感，暖色调，第一人称口播">
+        <span class="lbl">④ 我要产出（可多选）</span>
+        <div class="goal-chips" id="goalChips"></div>
+        <span class="lbl">文案条数</span>
         <select id="imgCount"><option>1</option><option>3</option><option selected>5</option><option>8</option><option>10</option></select>
-        <button class="btn primary" style="width:100%;margin-top:4px" onclick="genFromImg()">按这张图生成</button>
+        <button class="btn primary" style="width:100%;margin-top:6px" onclick="genFromImg()">分析并生成</button>
       </div>
-      <p style="font-size:11px;color:var(--dim);margin-top:9px;line-height:1.6">💡 也可把图片/视频直接发给 WorkBuddy，自动识别画面后按本模板库产出文案。</p>
+      <p style="font-size:11px;color:var(--dim);margin-top:9px;line-height:1.6">💡 图片/视频的生成指令会一并给出，把指令连同素材发给 WorkBuddy 即可产出真实图片和视频。</p>
     </div>
   </aside>
 
@@ -259,7 +279,8 @@ let state={
   points:[...PRESET.kuai.points],
   scenes:[...PRESET.kuai.scenes],
   styles:new Set(),
-  imgPoints:[],imgScenes:[]
+  imgPoints:[],imgScenes:[],imgFeel:'',mediaKind:'image',
+  goals:new Set(['copy','image','video'])
 };
 let lastResults=[];
 
@@ -461,26 +482,94 @@ function generate(){
   if(!r)return;lastResults=r;render();
   $('resultCount').textContent=`· ${r.length} 条 / ${new Set(r.map(x=>x.style.id)).size} 种风格`;
 }
+function parseList(s){return s?s.split(/[,，、]/).map(x=>x.trim()).filter(Boolean):[]}
 function genFromImg(){
+  if(!state.goals.size){toast('请至少选一项产出内容');return}
   const n=+$('imgCount').value;
-  const ip=$('imgPoint').value.trim(),isc=$('imgScene').value.trim();
-  if(!ip&&!isc){toast('请至少填一项图中细节');return}
-  state.imgPoints=ip?ip.split(/[,，、]/).map(s=>s.trim()).filter(Boolean):[];
-  state.imgScenes=isc?isc.split(/[,，、]/).map(s=>s.trim()).filter(Boolean):[];
-  const makeC=()=>{
-    const c=ctx();
-    if(state.imgPoints.length){c.d1=pick(state.imgPoints);c.d2=pick(state.imgPoints);c.p1=c.d1}
-    if(state.imgScenes.length){c.scene=pick(state.imgScenes);c.moment=pick(state.imgScenes)}
-    return c;
-  };
-  const r=buildBatch(makeC,n);
-  if(!r)return;lastResults=r;render();
-  $('resultCount').textContent=`· 图片定制 ${r.length} 条`;
-  toast(`已按图片生成 ${r.length} 条`);
+  const ip=$('imgPoint').value.trim(),isc=$('imgScene').value.trim(),ifeel=$('imgFeel').value.trim();
+  if(!ip&&!isc){toast('请至少填一项画面细节或场景');return}
+  state.imgPoints=parseList(ip);state.imgScenes=parseList(isc);state.imgFeel=parseList(ifeel);
+  const out=[];
+
+  // 1) 仿制文案
+  if(state.goals.has('copy')){
+    const makeC=()=>{
+      const c=ctx();
+      if(state.imgPoints.length){c.d1=pick(state.imgPoints);c.d2=pick(state.imgPoints);c.p1=c.d1}
+      if(state.imgScenes.length){c.scene=pick(state.imgScenes);c.moment=pick(state.imgScenes)}
+      return c;
+    };
+    const r=buildBatch(makeC,n);
+    if(r) r.forEach(x=>out.push({kind:'copy',...x}));
+  }
+
+  // 2) 图片生成指令
+  if(state.goals.has('image')){
+    out.push({kind:'image',kindName:'图片生成指令',prompt:buildImagePrompt(),name:state.name});
+  }
+  // 3) 视频生成指令
+  if(state.goals.has('video')){
+    out.push({kind:'video',kindName:'视频生成指令',prompt:buildVideoPrompt(),name:state.name});
+  }
+
+  if(!out.length){toast('没有可生成的内容');return}
+  lastResults=out;render();
+  $('resultCount').textContent=`· 仿爆款方案 ${out.length} 项`;
+  toast(`已生成 ${out.length} 项方案`);
+}
+function buildImagePrompt(){
+  const pts=state.imgPoints.join('、')||'画面主体';
+  const sc=state.imgScenes.join('、')||state.scenes.join('、');
+  const feel=state.imgFeel.join('、')||'真实生活感、自然光';
+  return [
+    '【图片生成指令 / 可直接发给 WorkBuddy 出图】',
+    '',
+    `请生成一张模仿爆款 live 图的图片，用于「${state.name}」的信息流投放。`,
+    '',
+    `画面内容：${pts}`,
+    `场景与氛围：${sc}`,
+    `视觉风格：${feel}；竖屏 9:16；主体清晰、有生活烟火气、避免广告棚拍感。`,
+    `构图：留出上方或中部空白用于叠加逐句文案；真实手机随拍质感，轻微颗粒感更可信。`,
+    `配色：${pick(['暖色调、柔和自然光','冷色调、城市夜景霓虹','明亮通透、日光充足'])}。`,
+    '',
+    '要求：不要文字水印；人物表情自然、不摆拍；背景略虚化突出主体。'
+  ].join('\n');
+}
+function buildVideoPrompt(){
+  const pts=state.imgPoints.join('、')||'画面主体';
+  const sc=state.imgScenes.join('、')||state.scenes.join('、');
+  const feel=state.imgFeel.join('、')||'真实生活感、手持跟拍';
+  return [
+    '【视频生成指令 / 可直接发给 WorkBuddy 出片】',
+    '',
+    `请生成一段 5-8 秒的竖屏短视频（9:16），模仿爆款信息流视频，用于「${state.name}」。`,
+    '',
+    `主体与动作：${pts}`,
+    `场景：${sc}`,
+    `运镜与质感：${feel}；手持轻微晃动、真实跟拍感，开头 3 秒抛钩子。`,
+    `节奏：前 1 秒特写抓眼，中段展示关键细节，结尾定格人物满足的表情。`,
+    `字幕：逐句弹出、每句不超过 12 字，白底黑字或黑底白字卡片式。`,
+    '',
+    '要求：避免广告腔和过度美化；保留生活里的真实小瑕疵；配轻快或治愈的背景音乐。'
+  ].join('\n');
 }
 function render(){
-  $('result').innerHTML=lastResults.length?`<div class="cards">${lastResults.map((r,i)=>`
-    <div class="card">
+  if(!lastResults.length){$('result').innerHTML='';return}
+  $('result').innerHTML=`<div class="cards">${lastResults.map((r,i)=>{
+    if(r.kind==='image'||r.kind==='video'){
+      const isImg=r.kind==='image';
+      return `<div class="cmd-card ${r.kind}">
+        <div class="ct">
+          <span class="card-idx">${String(i+1).padStart(2,'0')}</span>
+          <span class="style-tag" style="background:var(--${isImg?'green':'purple'})-s;color:var(--${isImg?'green':'purple'})">${isImg?'🖼️':'🎬'} ${r.kindName}</span>
+          <span class="prod-tag">${esc(r.name)}</span>
+        </div>
+        <div class="cmd-prompt">${esc(r.prompt)}</div>
+        <div class="cmd-tip">📋 <b>复制指令</b>，连同上传的素材一起发给 WorkBuddy，即可生成真实${isImg?'图片':'视频'}。也可点右侧按钮复制全部。</div>
+        <div class="card-foot"><button class="icon-btn" onclick="copyOne(${i})">复制指令</button></div>
+      </div>`;
+    }
+    return `<div class="card">
       <div class="card-top">
         <span class="card-idx">${String(i+1).padStart(2,'0')}</span>
         <span class="style-tag" style="background:${r.style.color}18;color:${r.style.color}">${r.style.icon} ${r.style.name}</span>
@@ -489,20 +578,78 @@ function render(){
       </div>
       <div class="live">${r.lines.map(l=>`<p>${esc(l)}</p>`).join('')}<div class="play"></div></div>
       <div class="card-foot"><button class="icon-btn" onclick="copyOne(${i})">复制文案</button></div>
-    </div>`).join('')}</div>`:'';
+    </div>`;
+  }).join('')}</div>`;
 }
 
 /* ============ 操作 ============ */
-function asText(r){return r.lines.join('\n')}
+function asText(r){return r.kind==='image'||r.kind==='video'?r.prompt:r.lines.join('\n')}
+function itemTitle(r){return r.kind==='image'||r.kind==='video'?r.kindName:(r.style.name+'·'+r.name)}
 function copyText(t,m){navigator.clipboard.writeText(t).then(()=>toast(m||'已复制')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast(m||'已复制')})}
-function copyOne(i){copyText(asText(lastResults[i]),'这条已复制')}
-function copyAll(){if(!lastResults.length){toast('还没有文案');return}copyText(lastResults.map((r,i)=>`【${i+1}·${r.style.name}·${esc(r.name)}】\n${asText(r)}`).join('\n\n'),'全部已复制')}
-function exportTxt(){if(!lastResults.length){toast('还没有文案');return}const txt=lastResults.map((r,i)=>`【${i+1}】${r.style.name} · ${r.name}\n${asText(r)}`).join('\n\n');const b=new Blob([txt],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='信息流文案.txt';a.click();URL.revokeObjectURL(a.href);toast('已导出')}
+function copyOne(i){copyText(asText(lastResults[i]),'已复制')}
+function copyAll(){if(!lastResults.length){toast('还没有内容');return}copyText(lastResults.map((r,i)=>`【${i+1}·${itemTitle(r)}】\n${asText(r)}`).join('\n\n'),'全部已复制')}
+function exportTxt(){if(!lastResults.length){toast('还没有内容');return}const txt=lastResults.map((r,i)=>`【${i+1}】${itemTitle(r)}\n${asText(r)}`).join('\n\n');const b=new Blob([txt],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='仿爆款方案.txt';a.click();URL.revokeObjectURL(a.href);toast('已导出')}
 function clearAll(){lastResults=[];render();$('resultCount').textContent='';toast('已清空')}
 
-/* ============ 图片 ============ */
-function onImg(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{$('prevImg').src=ev.target.result;$('preview').style.display='block';$('imgFields').style.display='block';toast('图片已载入，填细节就能出多条')};r.readAsDataURL(f)}
-function rmImg(){$('imgInput').value='';$('preview').style.display='none';$('imgFields').style.display='none'}
+/* ============ 素材上传（图片 / 视频 + 关键帧抽取） ============ */
+function onImg(e){
+  const f=e.target.files[0];if(!f)return;
+  const isVideo=f.type.startsWith('video/');
+  state.mediaKind=isVideo?'video':'image';
+  $('imgFields').style.display='block';
+  const fr=new FileReader();
+  fr.onload=ev=>{
+    if(isVideo){
+      $('prevImg').style.display='none';
+      $('prevVideo').style.display='block';
+      $('prevVideo').src=ev.target.result;
+      extractFrames(ev.target.result);
+      toast('视频已载入，已抽取关键帧');
+    }else{
+      $('prevVideo').style.display='none';
+      $('prevImg').style.display='block';
+      $('prevImg').src=ev.target.result;
+      $('frames').style.display='none';
+      toast('图片已载入，填细节就能仿制');
+    }
+    $('preview').style.display='block';
+  };
+  fr.readAsDataURL(f);
+}
+function extractFrames(url){
+  const v=document.createElement('video');
+  v.preload='auto';v.muted=true;v.playsInline=true;v.src=url;
+  const box=$('frames');
+  v.onloadedmetadata=()=>{
+    box.innerHTML='<div class="fl">🎞️ 已抽取关键帧（点击可查看大图）</div>';
+    box.style.display='flex';
+    const dur=v.duration||0;
+    const ratios=[0.05,0.3,0.55,0.8,0.95];
+    ratios.forEach((rt,k)=>{
+      const time=Math.min(Math.max(dur*rt,0),Math.max(dur-0.05,0));
+      const c=document.createElement('canvas');c.width=160;c.height=120;
+      const ctx2=c.getContext('2d');
+      const vs=document.createElement('video');vs.muted=true;vs.playsInline=true;vs.src=url;
+      vs.addEventListener('seeked',()=>{
+        const vw=vs.videoWidth||160,vh=vs.videoHeight||120;
+        const scale=Math.max(160/vw,120/vh);
+        ctx2.drawImage(vs,0,0,vw*scale,vh*scale,(160-vw*scale)/2,(120-vh*scale)/2,vw*scale,vh*scale);
+        const im=document.createElement('img');im.src=c.toDataURL('image/jpeg',0.7);
+        im.title=`第 ${time.toFixed(1)} 秒`;
+        im.onclick=()=>window.open(c.toDataURL('image/jpeg',0.95),'_blank');
+        box.appendChild(im);
+     },{once:true});
+      vs.currentTime=time;
+    });
+  };
+  v.load();
+}
+function rmImg(){$('imgInput').value='';$('preview').style.display='none';$('imgFields').style.display='none';$('frames').style.display='none';$('prevVideo').pause&&$('prevVideo').pause();$('prevImg').src='';$('prevVideo').src=''}
+
+/* ============ 产出目标 chips ============ */
+const GOALS=[{id:'copy',icon:'📝',name:'仿制文案'},{id:'image',icon:'🖼️',name:'图片指令'},{id:'video',icon:'🎬',name:'视频指令'}];
+function renderGoals(){$('goalChips').innerHTML=GOALS.map(g=>`<button class="chip sm ${state.goals.has(g.id)?'on':''}" data-goal="${g.id}" onclick="toggleGoal('${g.id}')">${g.icon} ${g.name}</button>`).join('')}
+function toggleGoal(id){state.goals.has(id)?state.goals.delete(id):state.goals.add(id);renderGoals()}
 
 /* ============ 模板库 ============ */
 function renderLib(){$('libGrid').innerHTML=STYLES.map((s,i)=>`<div class="lib-item" onclick="quickGen('${s.id}')"><div class="n">${String(i+1).padStart(2,'0')}</div><h4>${s.icon} ${s.name}</h4><p>${s.feeling}</p><div class="vc">${s.variants.length} 套句式 · 点击试用</div></div>`).join('')}
@@ -511,7 +658,7 @@ function toggleLib(){const b=$('libBody');b.classList.toggle('closed');$('chev')
 
 /* init */
 STYLES.forEach(s=>state.styles.add(s.id));
-renderStyles();renderTags('points');renderTags('scenes');renderLib();
+renderStyles();renderTags('points');renderTags('scenes');renderLib();renderGoals();
 </script>
 </body>
 </html>
